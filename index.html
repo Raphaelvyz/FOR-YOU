@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Letter For You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --paper: #f3eddf;
+    --ink: #49483d;
+    --muted: #8e8979;
+    --green: #69745d;
+    --green-soft: rgba(105, 116, 93, 0.16);
+    --line: #d9d1bf;
+    --wax: #8d4b42;
+    --wax-dark: #6c352e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #e5dfd1;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Reading Progress Bar */
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(105, 116, 93, 0.12);
+    z-index: 1000;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8e9a80, var(--green));
+    transition: width 0.1s ease-out;
+}
+
+/* Floating Ambient Sound Pill & Pocket Button */
+.floating-controls {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    z-index: 900;
+}
+
+.pill-btn {
+    background: rgba(243, 237, 223, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #cfc6b2;
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(60, 50, 35, 0.1);
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.pill-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--green);
+}
+
+.pill-btn.active {
+    background: var(--green);
+    color: #f9f6ee;
+    border-color: var(--green);
+}
+
+.sound-waves {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+}
+
+.sound-waves span {
+    width: 2px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: height 0.2s ease;
+}
+
+.pill-btn.active .sound-waves span {
+    animation: wavePulse 0.9s infinite ease-in-out;
+}
+
+.pill-btn.active .sound-waves span:nth-child(2) { animation-delay: 0.2s; }
+.pill-btn.active .sound-waves span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes wavePulse {
+    0%, 100% { height: 4px; }
+    50% { height: 11px; }
+}
+
+/* Wax Seal Envelope Overlay */
+.envelope-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(255,255,255,0.45), transparent 65%),
+        #ebe4d4;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s;
+}
+
+.envelope-overlay.opened {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.03);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.envelope-card {
+    max-width: 420px;
+    width: 100%;
+    padding: 46px 28px;
+    border: 1px dashed #c8bfa9;
+    border-radius: 16px;
+    background: rgba(243, 237, 223, 0.7);
+    position: relative;
+}
+
+.envelope-sub {
+    font-size: 10px;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+}
+
+.envelope-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-bottom: 30px;
+}
+
+.wax-seal-btn {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 32% 30%, #a55b51, var(--wax) 60%, var(--wax-dark));
+    color: #f6ede4;
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow:
+        0 8px 20px rgba(95, 42, 35, 0.28),
+        inset 0 2px 5px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 6px rgba(55, 20, 16, 0.35);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+    animation: gentleBreathe 3.2s infinite ease-in-out;
+}
+
+.wax-seal-btn::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 237, 228, 0.35);
+}
+
+.wax-seal-btn:hover {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 0 12px 26px rgba(95, 42, 35, 0.34);
+}
+
+@keyframes gentleBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+.envelope-hint {
+    margin-top: 18px;
+    font-family: 'Caveat', cursive;
+    font-size: 21px;
+    color: var(--green);
+}
+
+.skip-envelope {
+    margin-top: 24px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* Main Paper Container */
+.paper {
+    width: min(100%, 760px);
+    margin: auto;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 10% 10%, rgba(255,255,255,.7), transparent 40%),
+        var(--paper);
+    box-shadow: 0 0 50px rgba(60,50,35,.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .15;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+}
+
+/* Ambient Botanical Parallax Layer */
+.botanical-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.petal {
+    position: absolute;
+    opacity: 0.22;
+    color: var(--green);
+    will-change: transform;
+    transition: transform 0.2s linear;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+    padding: 0 55px;
+}
+
+header {
+    min-height: 650px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 70px 25px;
+    position: relative;
+}
+
+.top-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 35px;
+}
+
+.main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 8vw, 67px);
+    line-height: 1.18;
+    font-weight: 500;
+}
+
+.main-title em {
+    color: var(--green);
+    font-weight: 500;
+    position: relative;
+    display: inline-block;
+}
+
+.main-title em::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    width: 100%;
+    height: 2px;
+    background: rgba(105, 116, 93, 0.35);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.1s ease 0.4s;
+}
+
+body.letter-ready .main-title em::after {
+    transform: scaleX(1);
+}
+
+.intro {
+    max-width: 390px;
+    margin-top: 25px;
+    font-size: 13px;
+    line-height: 2;
+    color: var(--muted);
+}
+
+.handwriting {
+    font-family: 'Caveat', cursive;
+    color: var(--green);
+    font-size: 24px;
+}
+
+.header-note {
+    position: absolute;
+    bottom: 50px;
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: #9b927f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.scroll-cue {
+    width: 1px;
+    height: 28px;
+    background: linear-gradient(to bottom, #9b927f, transparent);
+    animation: scrollLine 2.2s infinite ease-in-out;
+}
+
+@keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+.divider {
+    text-align: center;
+    color: #aaa18c;
+    letter-spacing: 10px;
+    padding: 25px 0;
+    transition: transform 0.6s ease;
+}
+
+section {
+    padding: 70px 0;
+    border-top: 1px solid var(--line);
+}
+
+.section-number {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--green);
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 24px;
+}
+
+.paragraph {
+    color: #777365;
+    font-size: 14px;
+    line-height: 2.1;
+    margin-bottom: 18px;
+}
+
+/* Enhanced Quotes with Ink Sweep */
+.quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    line-height: 1.55;
+    color: #626b54;
+    margin: 35px 0;
+    padding-left: 22px;
+    border-left: 2px solid #9da58b;
+    position: relative;
+    transition: transform 0.4s ease, border-color 0.4s ease;
+}
+
+.quote.in-view {
+    border-left-color: var(--green);
+}
+
+.ink-highlight {
+    background-image: linear-gradient(120deg, rgba(105, 116, 93, 0.18) 0%, rgba(105, 116, 93, 0.24) 100%);
+    background-repeat: no-repeat;
+    background-size: 0% 42%;
+    background-position: 0 88%;
+    transition: background-size 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+.in-view .ink-highlight,
+.reveal.show .ink-highlight {
+    background-size: 100% 42%;
+}
+
+.quote.center {
+    text-align: center;
+    padding: 25px 15px;
+    border: none;
+    font-size: 34px;
+    margin: 50px 0;
+}
+
+.highlight {
+    background: #e6e4d5;
+    padding: 35px 30px;
+    margin: 40px 0;
+    transform: rotate(-1deg);
+    position: relative;
+    box-shadow: 2px 5px 15px rgba(70,60,40,.06);
+    border-radius: 4px;
+    transition: transform 0.45s ease, box-shadow 0.45s ease;
+}
+
+.highlight:hover {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: 4px 10px 24px rgba(70,60,40,.1);
+}
+
+.highlight::before {
+    content: "a little reminder";
+    font-family: 'Caveat', cursive;
+    color: var(--green);
+    font-size: 18px;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.highlight p {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    line-height: 1.6;
+}
+
+.note {
+    margin: 45px 0;
+    text-align: right;
+    font-family: 'Caveat', cursive;
+    font-size: 25px;
+    color: #8c806c;
+    transform: rotate(-3deg);
+}
+
+/* Interactive Polaroid */
+.polaroid {
+    width: 240px;
+    margin: 45px auto;
+    background: #fffdf5;
+    padding: 12px 12px 36px;
+    box-shadow: 2px 7px 18px rgba(50,40,25,.15);
+    transform: rotate(3deg);
+    border-radius: 3px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.polaroid::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 72px;
+    height: 22px;
+    background: rgba(217, 209, 191, 0.72);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.polaroid:hover {
+    transform: rotate(0deg) scale(1.03);
+    box-shadow: 4px 14px 28px rgba(50,40,25,.2);
+}
+
+.polaroid img {
+    width: 100%;
+    height: 185px;
+    object-fit: cover;
+    filter: sepia(.15);
+    border-radius: 2px;
+    display: block;
+}
+
+.polaroid-caption {
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 21px;
+    color: #827a6b;
+    margin-top: 12px;
+}
+
+.flower {
+    text-align: center;
+    font-size: 43px;
+    margin: 30px 0;
+    transition: transform 0.6s ease;
+}
+
+.flower:hover {
+    transform: rotate(15deg) scale(1.08);
+}
+
+.small-quote {
+    text-align: center;
+    padding: 35px 15px;
+    margin: 35px 0;
+    border-top: 1px dashed #c9c1ad;
+    border-bottom: 1px dashed #c9c1ad;
+}
+
+.small-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    line-height: 1.7;
+    color: #716b5b;
+}
+
+.small-quote span {
+    display: block;
+    margin-top: 15px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #aaa18e;
+}
+
+/* Interactive Reminder Cards in Section 04 */
+.reminder-hint {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--green);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quote-card {
+    background: rgba(255, 253, 246, 0.52);
+    border: 1px solid #dfd7c5;
+    border-left: 3px solid #9da58b;
+    border-radius: 8px;
+    padding: 24px 24px 20px;
+    margin: 22px 0;
+    position: relative;
+    transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    cursor: pointer;
+}
+
+.quote-card:hover {
+    transform: translateX(4px);
+    background: rgba(255, 253, 246, 0.85);
+    box-shadow: 0 6px 18px rgba(70, 60, 40, 0.06);
+}
+
+.quote-card.saved {
+    background: #ece7d7;
+    border-color: var(--green);
+    border-left-width: 4px;
+}
+
+.quote-card-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    line-height: 1.55;
+    color: #5b634e;
+    padding-right: 34px;
+}
+
+.save-quote-btn {
+    position: absolute;
+    top: 20px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #a69e8c;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+}
+
+.save-quote-btn:hover {
+    transform: scale(1.2);
+    color: var(--wax);
+}
+
+.quote-card.saved .save-quote-btn {
+    color: var(--wax);
+    transform: scale(1.15);
+}
+
+.quote-card-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.25s ease;
+}
+
+.quote-card.saved .quote-card-tag {
+    color: var(--green);
+    font-weight: 600;
+}
+
+/* Interactive Self-Note / Pocket Reflection Box */
+.reflection-box {
+    margin-top: 55px;
+    padding: 32px 26px;
+    background: #eae3d2;
+    border: 1px dashed #bfb6a0;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.reflection-label {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    color: var(--green);
+    margin-bottom: 6px;
+}
+
+.reflection-desc {
+    font-size: 13px;
+    color: #777365;
+    line-height: 1.8;
+    margin-bottom: 16px;
+}
+
+.reflection-input {
+    width: 100%;
+    min-height: 86px;
+    background: #f9f6ee;
+    border: 1px solid #d4cbb7;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.25s ease;
+}
+
+.reflection-input:focus {
+    border-color: var(--green);
+}
+
+.reflection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.action-btn {
+    background: var(--green);
+    color: #f9f6ee;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+.action-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.action-btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid #bfb6a0;
+}
+
+.saved-note-preview {
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: #fffdf6;
+    border-left: 3px solid var(--green);
+    border-radius: 6px;
+    font-family: 'Caveat', cursive;
+    font-size: 23px;
+    color: var(--ink);
+    display: none;
+}
+
+.saved-note-preview.visible {
+    display: block;
+    animation: fadeInSoft 0.5s ease;
+}
+
+@keyframes fadeInSoft {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pocket Keepsake Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 42, 34, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-card {
+    background: var(--paper);
+    width: min(100%, 480px);
+    max-height: 82vh;
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 30px 26px;
+    box-shadow: 0 18px 45px rgba(40, 34, 24, 0.22);
+    border: 1px solid #d5ccb8;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.modal-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.pocket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pocket-item {
+    background: #fffdf6;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-left: 3px solid var(--green);
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+}
+
+/* Custom Toast Message */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #3f4338;
+    color: #f6f2e8;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2500;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.final {
+    text-align: center;
+    padding: 90px 10px 110px;
+    border-top: 1px solid var(--line);
+}
+
+.final h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 25px;
+}
+
+.final p {
+    font-size: 13px;
+    color: #817c6d;
+    line-height: 2.1;
+    max-width: 400px;
+    margin: auto;
+}
+
+.signature {
+    margin-top: 45px;
+    font-family: 'Caveat', cursive;
+    font-size: 29px;
+    color: var(--green);
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #aaa18e;
+}
+
+/* Staggered Scroll Reveal Animations */
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-child {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.show .reveal-child {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal.show .reveal-child:nth-child(1) { transition-delay: 0.05s; }
+.reveal.show .reveal-child:nth-child(2) { transition-delay: 0.14s; }
+.reveal.show .reveal-child:nth-child(3) { transition-delay: 0.22s; }
+.reveal.show .reveal-child:nth-child(4) { transition-delay: 0.30s; }
+.reveal.show .reveal-child:nth-child(5) { transition-delay: 0.38s; }
+.reveal.show .reveal-child:nth-child(6) { transition-delay: 0.46s; }
+.reveal.show .reveal-child:nth-child(7) { transition-delay: 0.54s; }
+
+@media(max-width: 600px) {
+    .content {
+        padding: 0 27px;
+    }
+
+    header {
+        min-height: 590px;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    .quote {
+        font-size: 25px;
+    }
+
+    .quote.center {
+        font-size: 29px;
+    }
+
+    .quote-card-text {
+        font-size: 21px;
+    }
+
+    .highlight {
+        padding: 28px 22px;
+    }
+
+    .floating-controls {
+        bottom: 16px;
+        right: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Reading Progress Bar -->
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="toast" id="toast">Tersimpan di saku kecilmu ♡</div>
+
+<!-- Wax Seal Envelope Intro -->
+<div class="envelope-overlay" id="envelopeOverlay">
+    <div class="envelope-card">
+        <div class="envelope-sub">A little letter #3</div>
+        <h2 class="envelope-heading">Ada sepucuk surat kecil untukmu hari ini Qia.</h2>
+        <button class="wax-seal-btn" id="openSealBtn" aria-label="Buka segel surat">
+            buka
+        </button>
+        <div class="envelope-hint">ketuk segel untuk membuka</div>
+        <button class="skip-envelope" id="skipSealBtn">langsung baca</button>
+    </div>
+</div>
+
+<!-- Floating Controls -->
+<div class="floating-controls">
+    <button class="pill-btn" id="pocketBtn" title="Lihat kalimat yang kamu simpan">
+        <span>♡ Saku (<span id="pocketCount">0</span>)</span>
+    </button>
+    <button class="pill-btn" id="soundToggleBtn" title="Putar musik ambient lembut">
+        <span class="sound-waves"><span></span><span></span><span></span></span>
+        <span id="soundLabel">suara lembut</span>
+    </button>
+</div>
+
+<!-- Pocket Modal -->
+<div class="modal-backdrop" id="pocketModal">
+    <div class="modal-card">
+        <button class="modal-close" id="closeModalBtn" aria-label="Tutup">&times;</button>
+        <h3 class="modal-title">Pengingat di Sakumu</h3>
+        <p class="modal-sub">Kalimat-kalimat yang kamu tandai untuk menemani harimu.</p>
+        <div class="pocket-list" id="pocketList"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="action-btn" id="copyPocketBtn">Salin Semua Pengingat</button>
+            <button class="action-btn secondary" id="closeModalBottomBtn">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div class="paper" id="paperContainer">
+
+    <!-- Subtle Botanical Parallax Petals -->
+    <div class="botanical-layer" aria-hidden="true">
+        <svg class="petal" data-speed="0.14" style="top: 8%; left: 7%; width: 42px;" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M32 6C18 16 12 32 18 48C24 56 38 56 46 46C54 34 46 16 32 6Z"/>
+        </svg>
+        <svg class="petal" data-speed="-0.12" style="top: 24%; right: 8%; width: 34px;" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M14 14C30 10 48 20 50 38C46 50 30 54 18 44C10 34 10 22 14 14Z"/>
+        </svg>
+        <svg class="petal" data-speed="0.18" style="top: 47%; left: 6%; width: 38px;" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M32 6C18 16 12 32 18 48C24 56 38 56 46 46C54 34 46 16 32 6Z"/>
+        </svg>
+        <svg class="petal" data-speed="-0.15" style="top: 68%; right: 7%; width: 40px;" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M14 14C30 10 48 20 50 38C46 50 30 54 18 44C10 34 10 22 14 14Z"/>
+        </svg>
+        <svg class="petal" data-speed="0.11" style="top: 86%; left: 10%; width: 32px;" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M32 6C18 16 12 32 18 48C24 56 38 56 46 46C54 34 46 16 32 6Z"/>
+        </svg>
+    </div>
+
+    <header>
+        <div class="top-label">A little letter</div>
+
+        <h1 class="main-title">
+            Baca ini,<br>
+            kalau dunia<br>
+            terasa<br>
+            <em>melelahkan.</em>
+        </h1>
+
+        <p class="intro">
+            Bukan tentang gimana jadi sempurna.
+            Cuma beberapa kalimat kecil yang mungkin
+            ingin kamu dengar hari ini.
+        </p>
+
+        <div class="header-note">
+            <span>take your time, dear.</span>
+            <div class="scroll-cue"></div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <div class="divider">✳ &nbsp; ✳ &nbsp; ✳</div>
+
+        <!-- BAGIAN 1 -->
+
+        <section class="reveal">
+
+            <div class="section-number reveal-child">01 — ABOUT RESTING</div>
+
+            <h2 class="section-title reveal-child">
+                Pertama, jangan lupa memberi dirimu waktu.
+            </h2>
+
+            <p class="paragraph reveal-child">
+                Kadang kita terlalu sibuk memikirkan apa yang
+                belum tercapai, sampai lupa bahwa diri sendiri
+                juga butuh istirahat.
+            </p>
+
+            <p class="paragraph reveal-child">
+                Ada hari ketika semuanya terasa mudah,
+                tetapi ada juga hari ketika bangun dari tempat
+                tidur saja rasanya sudah menjadi perjuangan.
+                Dan itu tidak membuatmu menjadi seseorang
+                yang lemah.
+            </p>
+
+            <div class="quote reveal-child">
+                "<span class="ink-highlight">Kalo capek gapapa kok istirahat,</span>
+                bukan berhenti."
+            </div>
+
+            <p class="paragraph reveal-child">
+                Kamu ga harus nyelesaiin semuanya
+                hari ini. Ga ada salahnya ngambil jeda,
+                atur napas, lalu coba lagi ketika
+                udah siap.
+            </p>
+
+            <div class="note reveal-child">
+                pelan-pelan aja nanti juga sampai.
+            </div>
+
+        </section>
+
+        <!-- BAGIAN 2 -->
+
+        <section class="reveal">
+
+            <div class="section-number reveal-child">02 — ABOUT YOURSELF</div>
+
+            <h2 class="section-title reveal-child">
+                Kamu tetap berharga, bahkan di hari terburukmu.
+            </h2>
+
+            <p class="paragraph reveal-child">
+                Pernah merasa ga cukup baik?
+                Ngerasa tertinggal? Atau mungkin ngerasa
+                semua orang lagi tumbuh lebih cepat
+                daripada dirimu?
+            </p>
+
+            <p class="paragraph reveal-child">
+                Kadang kita sering lupa kalo setiap orang punya
+                musimnya sendiri. Ada yang lagi mekar,
+                ada yang lagi tumbuh, dan ada pula
+                yang lagi berusaha bertahan.
+            </p>
+
+            <div class="polaroid reveal-child" id="polaroidCard">
+                <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600"
+                     alt="Bunga yang sedang mekar"
+                     onerror="this.src='https://placehold.co/400x300/e6e4d5/69745d?text=Bloom+in+Your+Own+Time'">
+                <div class="polaroid-caption">
+                    bloom in your own time ♡
+                </div>
+            </div>
+
+            <div class="quote center reveal-child">
+                "<span class="ink-highlight">Mekar dengan indah ya Qia, meski layu kamu tetaplah bunga.</span>"
+            </div>
+
+            <p class="paragraph reveal-child">
+                Ga semua hari ngebuat kamu terlihat bersinar.
+                Tapi bukan berarti keindahanmu hilang.
+                Jangan ngukur nilai dirimu hanya dari
+                seberapa baik hari ini berjalan.
+            </p>
+
+            <div class="flower reveal-child">❀</div>
+
+        </section>
+
+        <!-- BAGIAN 3 -->
+
+        <section class="reveal">
+
+            <div class="section-number reveal-child">03 — ABOUT CHOICE</div>
+
+            <h2 class="section-title reveal-child">
+                Hidup bukan perlombaan yang harus dimenangkan..
+            </h2>
+
+            <p class="paragraph reveal-child">
+                Ada banyak jalan yang bisa dipilih. Ada keputusan yang mungkin dipahami orang lain, ada juga yang hanya bisa dimengerti oleh dirimu sendiri.
+                
+            </p>
+
+            <div class="highlight reveal-child">
+                <p>
+                    "Hidup itu pilihan, kamu bebas memilih
+                    pilihan kamu."
+                </p>
+            </div>
+
+            <p class="paragraph reveal-child">
+                Hidup itu pilihan tiap orang punya pilihannya masing-masing.
+            </p>
+
+            <p class="paragraph reveal-child">
+                Kalau ternyata pilihanmu tidak berjalan
+                sesuai rencana, bukan berarti semuanya
+                berakhir. Terkadang kita hanya perlu
+                menemukan jalan lain.
+            </p>
+
+            <div class="small-quote reveal-child">
+                <p>
+                    "Tidak harus tahu seluruh arah perjalanan.
+                    Cukup tahu langkah kecil apa yang ingin
+                    kamu ambil hari ini."
+                </p>
+                <span>A NOTE TO REMEMBER</span>
+            </div>
+
+        </section>
+
+        <!-- BAGIAN 4 -->
+
+        <section class="reveal">
+
+            <div class="section-number reveal-child">04 — SOME LITTLE THINGS</div>
+
+            <h2 class="section-title reveal-child">
+                Dan ada beberapa hal yang pengen aku ingetin.
+            </h2>
+
+            <p class="paragraph reveal-child">
+                Simpan beberapa kalimat ini, siapa tahu
+                suatu saat kamu butuh.
+            </p>
+
+            <div class="reminder-hint reveal-child">
+                <span>♡ ketuk kalimat yang paling kamu butuhkan untuk menyimpannya di saku</span>
+            </div>
+
+            <div class="quote-card reveal-child" data-quote="Jangan biarkan satu hari yang buruk membuatmu berpikir bahwa hidupmu juga buruk.">
+                <button class="save-quote-btn" aria-label="Simpan kalimat">♡</button>
+                <div class="quote-card-text">
+                    "Jangan biarkan satu hari yang buruk
+                    membuatmu berpikir bahwa hidupmu
+                    juga buruk."
+                </div>
+                <span class="quote-card-tag">simpan ke saku</span>
+            </div>
+
+            <div class="quote-card reveal-child" data-quote="Kamu tidak terlambat. Kamu hanya sedang menjalani waktumu sendiri.">
+                <button class="save-quote-btn" aria-label="Simpan kalimat">♡</button>
+                <div class="quote-card-text">
+                    "Kamu tidak terlambat. Kamu hanya
+                    sedang menjalani waktumu sendiri."
+                </div>
+                <span class="quote-card-tag">simpan ke saku</span>
+            </div>
+
+            <div class="quote-card reveal-child" data-quote="Tidak semua hal harus dipaksakan. Bahkan bunga pun tidak tumbuh karena dipaksa.">
+                <button class="save-quote-btn" aria-label="Simpan kalimat">♡</button>
+                <div class="quote-card-text">
+                    "Tidak semua hal harus dipaksakan.
+                    Bahkan bunga pun tidak tumbuh
+                    karena dipaksa."
+                </div>
+                <span class="quote-card-tag">simpan ke saku</span>
+            </div>
+
+            <div class="quote-card reveal-child" data-quote="Semoga hal-hal baik menemukan jalan untuk sampai kepadamu, bahkan dari arah yang tidak terduga.">
+                <button class="save-quote-btn" aria-label="Simpan kalimat">♡</button>
+                <div class="quote-card-text">
+                    "Semoga hal-hal baik menemukan
+                    jalan untuk sampai kepadamu,
+                    bahkan dari arah yang tidak terduga."
+                </div>
+                <span class="quote-card-tag">simpan ke saku</span>
+            </div>
+
+            <div class="quote-card reveal-child" data-quote="Suatu hari nanti, semoga kamu bangga karena tidak menyerah pada dirimu sendiri.">
+                <button class="save-quote-btn" aria-label="Simpan kalimat">♡</button>
+                <div class="quote-card-text">
+                    "Suatu hari nanti, semoga kamu
+                    bangga karena tidak menyerah
+                    pada dirimu sendiri."
+                </div>
+                <span class="quote-card-tag">simpan ke saku</span>
+            </div>
+
+        </section>
+
+        <!-- PENUTUP -->
+
+        <div class="final reveal">
+
+            <div class="flower reveal-child">𓍢ִ໋🌷͙֒</div>
+
+            <h2 class="reveal-child">
+                Oh iya, satu hal lagi...
+            </h2>
+
+            <p class="reveal-child">
+                Aku ga tau gimana hari-hari kamu
+                berjalan belakangan ini. Mungkin menyenangkan,
+                mungkin capek, atau mungkin keduanya.
+                <br><br>
+                Tapi semoga setelah baca ini,
+                ada sedikit alasan buat tersenyum.
+                <br><br>
+                Jangan lupa makan ya, jangan terlalu keras
+                sama diri sendiri, dan jangan lupa bahwa
+                kamu juga pantas mendapatkan hal-hal baik.
+                <br><br>
+                Gak perlu buru-buru jadi siapa-siapa.
+                Jadi dirimu sendiri saja, sambil terus
+                bertumbuh.
+                <br><br>
+                Kalo kamu capek dan ngerasa dunia lagi berat
+                kamu ga harus ngadepin sendirian
+                ada aku yang selalu dan ga akan pernah bosen buat nyemangatin kamu.
+
+            </p>
+
+            <div class="signature reveal-child">
+                Take care of yourself QIA
+            </div>
+
+            <!-- Interactive Self-Reply Card -->
+            <div class="reflection-box reveal-child">
+                <div class="reflection-label">Balasan kecil untuk dirimu sendiri</div>
+                <p class="reflection-desc">
+                    Tulis satu hal kecil yang ingin kamu syukuri hari ini, atau janji lembut untuk dirimu sendiri sebelum menutup halaman ini.
+                </p>
+                <textarea class="reflection-input" id="selfNoteInput" placeholder="Hari ini aku sudah bertahan dengan baik, dan aku mau berjanji untuk..."></textarea>
+                <div class="reflection-actions">
+                    <button class="action-btn" id="saveSelfNoteBtn">Simpan Catatan</button>
+                    <button class="action-btn secondary" id="copySelfNoteBtn">Salin Catatan</button>
+                </div>
+                <div class="saved-note-preview" id="savedNotePreview"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        A SMALL REMINDER FOR SOMEONE SPECIAL
+        <br><br>
+        MADE WITH THOUGHT &amp; CARE ♡
+    </footer>
+
+</div>
+
+<script>
+// 1. Toast Notification Helper
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+    }, 2400);
+}
+
+// 2. Wax Seal Envelope Intro
+const envelopeOverlay = document.getElementById('envelopeOverlay');
+const openSealBtn = document.getElementById('openSealBtn');
+const skipSealBtn = document.getElementById('skipSealBtn');
+
+function openLetter(withSound) {
+    envelopeOverlay.classList.add('opened');
+    document.body.classList.add('letter-ready');
+    if (withSound && !isPlayingSound) {
+        toggleAmbientSound();
+    }
+}
+
+openSealBtn.addEventListener('click', () => openLetter(true));
+skipSealBtn.addEventListener('click', () => openLetter(false));
+
+// 3. Staggered Scroll Reveal Observer
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+            entry.target.classList.add('in-view');
+        }
+    });
+}, {
+    threshold: 0.12
+});
+
+document.querySelectorAll('.reveal, .quote').forEach(el => {
+    observer.observe(el);
+});
+
+// 4. Scroll Progress Bar, Botanical Parallax & Polaroid Tilt
+const progressBar = document.getElementById('progressBar');
+const petals = document.querySelectorAll('.petal');
+const polaroidCard = document.getElementById('polaroidCard');
+
+function handleScrollEffects() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+
+    // Gentle drift for botanical SVG petals
+    petals.forEach((petal, idx) => {
+        const speed = parseFloat(petal.dataset.speed || 0.1);
+        const yOffset = scrollTop * speed;
+        const rotOffset = (scrollTop * 0.03) * (idx % 2 === 0 ? 1 : -1);
+        petal.style.transform = `translateY(${yOffset}px) rotate(${rotOffset}deg)`;
+    });
+
+    // Subtle scroll-linked tilt for Polaroid
+    if (polaroidCard) {
+        const rect = polaroidCard.getBoundingClientRect();
+        const centerDelta = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        const tilt = Math.max(-4, Math.min(6, 3 + centerDelta * 5));
+        if (!polaroidCard.matches(':hover')) {
+            polaroidCard.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+        }
+    }
+}
+
+window.addEventListener('scroll', handleScrollEffects, { passive: true });
+handleScrollEffects();
+
+// 5. Interactive "Save Quote to Pocket" Cards
+const quoteCards = document.querySelectorAll('.quote-card');
+const pocketCountEl = document.getElementById('pocketCount');
+const pocketBtn = document.getElementById('pocketBtn');
+const pocketModal = document.getElementById('pocketModal');
+const pocketList = document.getElementById('pocketList');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const closeModalBottomBtn = document.getElementById('closeModalBottomBtn');
+const copyPocketBtn = document.getElementById('copyPocketBtn');
+
+let savedQuotes = JSON.parse(localStorage.getItem('littleLetterQuotes') || '[]');
+
+function syncPocketUI() {
+    pocketCountEl.textContent = savedQuotes.length;
+    quoteCards.forEach(card => {
+        const text = card.dataset.quote;
+        const btn = card.querySelector('.save-quote-btn');
+        const tag = card.querySelector('.quote-card-tag');
+        if (savedQuotes.includes(text)) {
+            card.classList.add('saved');
+            btn.textContent = '♥';
+            tag.textContent = 'tersimpan di saku';
+        } else {
+            card.classList.remove('saved');
+            btn.textContent = '♡';
+            tag.textContent = 'simpan ke saku';
+        }
+    });
+}
+
+quoteCards.forEach(card => {
+    card.addEventListener('click', () => {
+        const text = card.dataset.quote;
+        if (savedQuotes.includes(text)) {
+            savedQuotes = savedQuotes.filter(q => q !== text);
+            showToast('Dihapus dari saku');
+        } else {
+            savedQuotes.push(text);
+            showToast('Tersimpan di saku kecilmu ♡');
+        }
+        localStorage.setItem('littleLetterQuotes', JSON.stringify(savedQuotes));
+        syncPocketUI();
+    });
+});
+
+syncPocketUI();
+
+function openPocketModal() {
+    pocketList.innerHTML = '';
+    if (savedQuotes.length === 0) {
+        pocketList.innerHTML = '<p style="font-size:13px; color:#8e8979; line-height:1.7;">Belum ada kalimat yang disimpan. Ketuk ikon hati (♡) pada pengingat di Bagian 04 untuk menyimpannya di sini.</p>';
+    } else {
+        savedQuotes.forEach(q => {
+            const item = document.createElement('div');
+            item.className = 'pocket-item';
+            item.textContent = `"${q}"`;
+            pocketList.appendChild(item);
+        });
+    }
+    pocketModal.classList.add('open');
+}
+
+pocketBtn.addEventListener('click', openPocketModal);
+closeModalBtn.addEventListener('click', () => pocketModal.classList.remove('open'));
+closeModalBottomBtn.addEventListener('click', () => pocketModal.classList.remove('open'));
+pocketModal.addEventListener('click', (e) => {
+    if (e.target === pocketModal) pocketModal.classList.remove('open');
+});
+
+function copyTextFallback(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand('copy');
+        showToast('Berhasil disalin ke clipboard ♡');
+    } catch (err) {
+        showToast('Tidak dapat menyalin teks');
+    }
+    document.body.removeChild(textarea);
+}
+
+copyPocketBtn.addEventListener('click', () => {
+    if (savedQuotes.length === 0) {
+        showToast('Belum ada pengingat di sakumu');
+        return;
+    }
+    const formatted = savedQuotes.map(q => `• "${q}"`).join('\n\n') + '\n\n— A Little Letter For You';
+    copyTextFallback(formatted);
+});
+
+// 6. Interactive Self-Note Reflection
+const selfNoteInput = document.getElementById('selfNoteInput');
+const saveSelfNoteBtn = document.getElementById('saveSelfNoteBtn');
+const copySelfNoteBtn = document.getElementById('copySelfNoteBtn');
+const savedNotePreview = document.getElementById('savedNotePreview');
+
+const existingNote = localStorage.getItem('littleLetterSelfNote');
+if (existingNote) {
+    selfNoteInput.value = existingNote;
+    savedNotePreview.textContent = `"${existingNote}"`;
+    savedNotePreview.classList.add('visible');
+}
+
+saveSelfNoteBtn.addEventListener('click', () => {
+    const val = selfNoteInput.value.trim();
+    if (!val) {
+        showToast('Tulis sedikit pesan dulu untuk dirimu ya');
+        return;
+    }
+    localStorage.setItem('littleLetterSelfNote', val);
+    savedNotePreview.textContent = `"${val}"`;
+    savedNotePreview.classList.add('visible');
+    showToast('Catatan untuk dirimu tersimpan ♡');
+});
+
+copySelfNoteBtn.addEventListener('click', () => {
+    const val = selfNoteInput.value.trim();
+    if (!val) {
+        showToast('Belum ada catatan untuk disalin');
+        return;
+    }
+    copyTextFallback(`Catatan untuk diriku hari ini:\n"${val}"`);
+});
+
+// 7. Soft Synthesized Ambient Piano / Warm Pad (Web Audio API - Zero External Files)
+const soundToggleBtn = document.getElementById('soundToggleBtn');
+const soundLabel = document.getElementById('soundLabel');
+let audioCtx = null;
+let isPlayingSound = false;
+let chordInterval = null;
+let masterGain = null;
+
+// Gentle warm pentatonic/maj7 progression frequencies (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+const chords = [
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [164.81, 196.00, 246.94, 293.66], // Em7
+    [146.83, 174.61, 220.00, 261.63], // Dm7
+    [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+];
+let chordIndex = 0;
+
+function playWarmChord(freqs) {
+    if (!audioCtx || !isPlayingSound) return;
+    const now = audioCtx.currentTime;
+
+    freqs.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.18);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680, now);
+
+        noteGain.gain.setValueAtTime(0.0001, now + i * 0.18);
+        noteGain.gain.exponentialRampToValueAtTime(0.032, now + i * 0.18 + 1.1);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.18 + 4.4);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(now + i * 0.18);
+        osc.stop(now + i * 0.18 + 4.6);
+    });
+}
+
+function toggleAmbientSound() {
+    if (!isPlayingSound) {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+            masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        isPlayingSound = true;
+        soundToggleBtn.classList.add('active');
+        soundLabel.textContent = 'suara aktif';
+
+        playWarmChord(chords[chordIndex]);
+        chordIndex = (chordIndex + 1) % chords.length;
+        chordInterval = setInterval(() => {
+            playWarmChord(chords[chordIndex]);
+            chordIndex = (chordIndex + 1) % chords.length;
+        }, 4200);
+    } else {
+        isPlayingSound = false;
+        soundToggleBtn.classList.remove('active');
+        soundLabel.textContent = 'suara lembut';
+        clearInterval(chordInterval);
+    }
+}
+
+soundToggleBtn.addEventListener('click', toggleAmbientSound);
+</script>
+
+</body>
+</html>
